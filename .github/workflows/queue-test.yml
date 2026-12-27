@@ -1,0 +1,19 @@
+# This repository belongs to the live test of the ModernCI merge queue. A script makes and deletes everything in it.
+name: queue-test
+on:
+  pull_request:
+  push:
+    branches: ['kit/two-*']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: [self-hosted, native]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sleep "$(cat wait.txt)"
+      - run: if grep -rqs -e "red everywhere" -e "red on ${{ github.event_name }}" parts; then exit 1; fi
